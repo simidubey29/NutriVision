@@ -1,0 +1,8 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+nutrivision.db
+.streamlit/secrets.toml
+.DS_Store
