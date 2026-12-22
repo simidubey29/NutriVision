@@ -12,7 +12,7 @@ from database import (init_db, create_user, get_user_by_login, get_user_by_id, a
     save_settings, add_weight, get_weights)
 from nutrition import analyze_with_gemini, estimate_from_catalog, FOOD_CATALOG, generate_meal_ideas, ask_nutrition_assistant
 
-st.set_page_config(page_title="NutriVision AI", page_icon="🥗", layout="wide", initial_sidebar_state="expanded")
+st.set_page_config(page_title="NutriVision AI", page_icon="🥗", layout="wide", initial_sidebar_state="collapsed")
 init_db()
 
 st.markdown("""<style>
@@ -22,6 +22,31 @@ html,body,[class*="css"]{font-family:'DM Sans',sans-serif}.block-container{paddi
 .hero h1{font-size:2.2rem;margin:0;font-weight:800}.hero p{opacity:.88;margin:.3rem 0 0}
 div[data-testid="stMetric"]{background:rgba(90,150,120,.09);border:1px solid rgba(90,150,120,.16);padding:14px;border-radius:14px}
 section[data-testid="stSidebar"]{border-right:1px solid rgba(128,128,128,.15)}
+/* Mobile-friendly layout */
+@media (max-width: 768px) {
+  .block-container {padding: .8rem .85rem 2rem .85rem !important;}
+  .hero {padding: 1rem 1.05rem; border-radius: 15px;}
+  .hero h1 {font-size: 1.55rem; line-height: 1.25;}
+  .hero p {font-size: .9rem;}
+  h1 {font-size: 1.65rem !important;}
+  h2 {font-size: 1.35rem !important;}
+  h3 {font-size: 1.12rem !important;}
+  div[data-testid="stMetric"] {padding: 10px; border-radius: 11px;}
+  div[data-testid="stMetricValue"] {font-size: 1.25rem;}
+  div[data-testid="stMetricLabel"] {font-size: .78rem;}
+  div[data-testid="stButton"] > button,
+  div[data-testid="stFormSubmitButton"] > button {min-height: 2.7rem; width: 100%;}
+  div[data-testid="stFileUploader"] {width: 100%;}
+  div[data-testid="stDataFrame"], div[data-testid="stTable"] {max-width: 100%; overflow-x: auto;}
+  [data-testid="stHorizontalBlock"] {gap: .65rem !important;}
+  .stPlotlyChart {width: 100%; overflow-x: auto;}
+  section[data-testid="stSidebar"] {min-width: min(85vw, 320px);}
+}
+@media (max-width: 420px) {
+  .block-container {padding-left: .65rem !important; padding-right: .65rem !important;}
+  .hero h1 {font-size: 1.35rem;}
+  div[data-testid="stMetricValue"] {font-size: 1.1rem;}
+}
 </style>""", unsafe_allow_html=True)
 
 # PBKDF2 password hashing; no plaintext passwords are stored.
@@ -89,7 +114,7 @@ if not user:
 username = user["username"]
 settings = get_settings(user_id)
 try:
-    api_key = st.secrets["GEMINI_API_KEY"]
+    api_key = st.secrets["GEMINI_API_KEY"].strip()
 except Exception:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
@@ -304,50 +329,15 @@ elif page == "PDF Reports":
 elif page == "Goals & Settings":
     st.subheader("🎯 Personal goals")
     with st.form("goals"):
-        c1, c2 = st.columns(2)
-        calorie_goal=st.number_input("Daily calorie goal (kcal)",min_value=500,max_value=10000,value=int(settings["calorie_goal"]),step=50)
-        protein_goal=st.number_input("Daily protein goal (g)",min_value=10,max_value=500,value=int(settings["protein_goal"]),step=5)
-        carbs_goal=st.number_input("Daily carbohydrate goal (g)",min_value=10,max_value=1000,value=int(settings["carbs_goal"]),step=5)
-        fat_goal=st.number_input("Daily fat goal (g)",min_value=5,max_value=300,value=int(settings["fat_goal"]),step=5)
-        fiber_goal = st.number_input("Daily fiber goal (g)", min_value=5, max_value=100, value=int(settings.get("fiber_goal", 25)), step=1)
-        water_goal=st.number_input("Daily water intake goal (ml)",min_value=250,max_value=10000,value=int(settings["water_goal"]),step=50)
-        if st.form_submit_button("Save goals"): save_settings(user_id,calorie_goal,protein_goal,carbs_goal,fat_goal,fiber_goal,water_goal); st.success("Goals updated."); st.rerun()
+        c1,c2=st.columns(2); calorie=c1.number_input("Daily calorie target (kcal)",500,6000,float(settings["calorie_goal"]),step=50); protein=c2.number_input("Protein target (g)",10,300,float(settings["protein_goal"]),step=5); carbs=c1.number_input("Carbohydrate target (g)",10,800,float(settings["carbs_goal"]),step=10); fat=c2.number_input("Fat target (g)",10,250,float(settings["fat_goal"]),step=5); water=c1.number_input("Water target (ml)",250,7000,float(settings["water_goal"]),step=250)
+        if st.form_submit_button("Save goals",type="primary"): save_settings(user_id,{"calorie_goal":calorie,"protein_goal":protein,"carbs_goal":carbs,"fat_goal":fat,"water_goal":water}); st.success("Goals saved."); st.rerun()
 
+else:
+    st.subheader("About NutriVision AI")
+    st.markdown("""NutriVision AI is a personal nutrition tracking and analytics application.
 
+**Technology:** Python, Streamlit, Gemini multimodal AI, Pandas, Plotly, SQLAlchemy, SQLite/PostgreSQL and ReportLab.
 
-elif page == "About":
-    st.title("🥗 About NutriVision AI")
+**Privacy:** Each account's meals, hydration logs, weight entries and goals are filtered by its unique user ID. Passwords are stored as salted PBKDF2 hashes. Use HTTPS in production and keep secrets in Render environment variables.
 
-    st.markdown("""
-    ### Your AI-Powered Nutrition Companion
-
-    NutriVision AI is an intelligent nutrition tracking
-    application designed to help users understand and
-    improve their eating habits.
-
-    ### 🚀 Key Features
-    - 📸 AI-powered food image analysis
-    - 🍎 Calorie and nutrition tracking
-    - 💧 Daily water intake monitoring
-    - 🎯 Personalized nutrition goals
-    - 🍽️ AI-powered meal recommendations
-    - 📊 Nutrition analytics dashboard
-    - 📅 Meal diary and food history
-
-    ### 🛠️ Technology Stack
-    - Python
-    - Streamlit
-    - SQLite
-    - Pandas
-    - Google Gemini AI
-    - Plotly
-
-    ### 🎯 Project Objective
-    To make nutrition tracking easier through
-    AI-powered food analysis, personalized goals,
-    and meaningful nutrition insights.
-    
-    ### 👩‍💻 Developed as a Data Science Project
-    NutriVision AI combines Artificial Intelligence,
-    Data Science, and interactive dashboards.
-    """)
+**Accuracy and safety:** Food recognition, portion sizes and nutrient values are approximate. Photos cannot reliably reveal exact weight, cooking oil, hidden ingredients or sauces. Review estimates. This app is not medical advice, a diagnostic tool or a substitute for a registered dietitian. Do not rely on it for allergy safety or disease-specific diets.""")
