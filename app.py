@@ -375,18 +375,22 @@ elif page == "Goals & Settings":
 
         submitted = st.form_submit_button(
             "💾 Save Goals",
+            type="primary",
             use_container_width=True
         )
 
         if submitted:
             try:
-                save_settings({
-                    "calorie_goal": calorie,
-                    "protein_goal": protein,
-                    "carbs_goal": carbs,
-                    "fat_goal": fat,
-                    "water_goal": water
-                })
+                save_settings(
+                    user_id,
+                    {
+                        "calorie_goal": calorie,
+                        "protein_goal": protein,
+                        "carbs_goal": carbs,
+                        "fat_goal": fat,
+                        "water_goal": water
+                    }
+                )
 
                 st.success("✅ Your goals have been saved successfully!")
                 st.rerun()
@@ -409,9 +413,7 @@ else:
     in environment variables.
 
     **Accuracy and safety:** Food recognition, portion sizes and nutrient
-    values are approximate. Photos cannot reliably reveal exact weight,
-    cooking oil, hidden ingredients or sauces. Review estimates.
-    This app is not medical advice, a diagnostic tool or a substitute
-    for a registered dietitian. Do not rely on it for allergy safety
-    or disease-specific diets.
+    values are approximate. Review estimates. This app is not medical
+    advice or a diagnostic tool.
     """)
+
