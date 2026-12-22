@@ -330,9 +330,7 @@ elif page == "Goals & Settings":
     st.subheader("🎯 Personal goals")
     with st.form("goals"):
        c1, c2 = st.columns(2); calorie = c1.number_input("Daily calorie target (kcal)", min_value=500, max_value=6000, value=int(settings.get("calorie_goal") or 2000), step=50); protein = c2.number_input("Protein target (g)", min_value=10, max_value=300, value=int(settings.get("protein_goal") or 50), step=5); carbs = c1.number_input("Carbohydrate target (g)", min_value=10, max_value=800, value=int(settings.get("carbs_goal") or 250), step=10); fat = c2.number_input("Fat target (g)", min_value=10, max_value=250, value=int(settings.get("fat_goal") or 65), step=5); water = c1.number_input("Water target (ml)", min_value=250, max_value=7000, value=int(settings.get("water_goal") or 2000), step=250)
-       if st.button("Save Goals", type="primary", key="save_goals"):
-         try: save_settings({"calorie_goal": calorie, "protein_goal": protein, "carbs_goal": carbs, "fat_goal": fat, "water_goal": water}); st.success("Goals saved successfully!"); st.rerun()
-         except Exception as e: st.error(f"Error saving goals: {e}")
+       if st.button("Save Goals", key="save_goals_btn", use_container_width=True): save_settings({"calorie_goal": calorie, "protein_goal": protein, "carbs_goal": carbs, "fat_goal": fat, "water_goal": water}); st.success("Goals saved successfully!")
 else:
     st.subheader("About NutriVision AI")
     st.markdown("""NutriVision AI is a personal nutrition tracking and analytics application.
