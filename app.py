@@ -326,17 +326,92 @@ elif page == "PDF Reports":
             try: st.download_button("Download PDF",pdf_report(records,water_rows,weights,start,end,settings),file_name=f"nutrivision_report_{start}_{end}.pdf",mime="application/pdf")
             except Exception as e: st.error(f"PDF generation failed: {e}")
 
+
 elif page == "Goals & Settings":
     st.subheader("🎯 Personal goals")
+
     with st.form("goals"):
-       c1, c2 = st.columns(2); calorie = c1.number_input("Daily calorie target (kcal)", min_value=500, max_value=6000, value=int(settings.get("calorie_goal") or 2000), step=50); protein = c2.number_input("Protein target (g)", min_value=10, max_value=300, value=int(settings.get("protein_goal") or 50), step=5); carbs = c1.number_input("Carbohydrate target (g)", min_value=10, max_value=800, value=int(settings.get("carbs_goal") or 250), step=10); fat = c2.number_input("Fat target (g)", min_value=10, max_value=250, value=int(settings.get("fat_goal") or 65), step=5); water = c1.number_input("Water target (ml)", min_value=250, max_value=7000, value=int(settings.get("water_goal") or 2000), step=250)
-       if st.button("Save Goals", key="save_goals_btn", use_container_width=True): save_settings({"calorie_goal": calorie, "protein_goal": protein, "carbs_goal": carbs, "fat_goal": fat, "water_goal": water}); st.success("Goals saved successfully!")
+        c1, c2 = st.columns(2)
+
+        calorie = c1.number_input(
+            "Daily calorie target (kcal)",
+            min_value=500,
+            max_value=6000,
+            value=int(settings.get("calorie_goal") or 2000),
+            step=50
+        )
+
+        protein = c2.number_input(
+            "Protein target (g)",
+            min_value=10,
+            max_value=300,
+            value=int(settings.get("protein_goal") or 50),
+            step=5
+        )
+
+        carbs = c1.number_input(
+            "Carbohydrate target (g)",
+            min_value=10,
+            max_value=800,
+            value=int(settings.get("carbs_goal") or 250),
+            step=10
+        )
+
+        fat = c2.number_input(
+            "Fat target (g)",
+            min_value=10,
+            max_value=250,
+            value=int(settings.get("fat_goal") or 65),
+            step=5
+        )
+
+        water = c1.number_input(
+            "Water target (ml)",
+            min_value=250,
+            max_value=7000,
+            value=int(settings.get("water_goal") or 2000),
+            step=250
+        )
+
+        submitted = st.form_submit_button(
+            "💾 Save Goals",
+            use_container_width=True
+        )
+
+        if submitted:
+            try:
+                save_settings({
+                    "calorie_goal": calorie,
+                    "protein_goal": protein,
+                    "carbs_goal": carbs,
+                    "fat_goal": fat,
+                    "water_goal": water
+                })
+
+                st.success("✅ Your goals have been saved successfully!")
+                st.rerun()
+
+            except Exception as e:
+                st.error(f"Unable to save goals: {e}")
+
 else:
     st.subheader("About NutriVision AI")
-    st.markdown("""NutriVision AI is a personal nutrition tracking and analytics application.
 
-**Technology:** Python, Streamlit, Gemini multimodal AI, Pandas, Plotly, SQLAlchemy, SQLite/PostgreSQL and ReportLab.
+    st.markdown("""
+    NutriVision AI is a personal nutrition tracking and analytics application.
 
-**Privacy:** Each account's meals, hydration logs, weight entries and goals are filtered by its unique user ID. Passwords are stored as salted PBKDF2 hashes. Use HTTPS in production and keep secrets in Render environment variables.
+    **Technology:** Python, Streamlit, Gemini multimodal AI, Pandas,
+    Plotly, SQLAlchemy, SQLite/PostgreSQL and ReportLab.
 
-**Accuracy and safety:** Food recognition, portion sizes and nutrient values are approximate. Photos cannot reliably reveal exact weight, cooking oil, hidden ingredients or sauces. Review estimates. This app is not medical advice, a diagnostic tool or a substitute for a registered dietitian. Do not rely on it for allergy safety or disease-specific diets.""")
+    **Privacy:** Each account's meals, hydration logs, weight entries
+    and goals are filtered by its unique user ID. Passwords are stored
+    as salted PBKDF2 hashes. Use HTTPS in production and keep secrets
+    in environment variables.
+
+    **Accuracy and safety:** Food recognition, portion sizes and nutrient
+    values are approximate. Photos cannot reliably reveal exact weight,
+    cooking oil, hidden ingredients or sauces. Review estimates.
+    This app is not medical advice, a diagnostic tool or a substitute
+    for a registered dietitian. Do not rely on it for allergy safety
+    or disease-specific diets.
+    """)
