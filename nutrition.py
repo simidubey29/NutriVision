@@ -31,51 +31,129 @@ def estimate_from_catalog(food_name, grams):
         **{k: round(v * factor, 1) for k, v in ref.items()}
     }
 
+
 def analyze_with_gemini(image, api_key):
-    """Ask Gemini to identify visible foods and estimate nutrition per visible serving."""
-    client = genai.Client(api_key=api_key)
+    """Analyze food images with retry and fallback support."""
+    import time
+    import random
+
+    if not api_key:
+        raise ValueError("Gemini API key is missing.")
+
     prompt = """
-Analyze this food photograph for a personal food diary. Return ONLY valid JSON in this schema:
+Analyze this food photograph for a personal food diary.
+Return ONLY valid JSON in this schema:
 {
   "items": [
     {
-      "food": "short food name",
-      "portion_g": 150,
-      "calories": 250,
-      "protein_g": 8,
-      "carbs_g": 35,
-      "fat_g": 9,
-      "fiber_g": 4
+      "food": "Food name",
+      "portion_g": 100,
+      "calories": 150,
+      "protein_g": 5,
+      "carbs_g": 20,
+      "fat_g": 5,
+      "fiber_g": 2
     }
   ]
 }
-Identify each clearly visible food separately when possible. Estimate the edible portion in grams
-and the total nutrition for that estimated portion (not per 100 g). Use numeric values.
-Do not invent invisible ingredients. If the image is unclear, use a cautious generic label.
-These are rough estimates only. Return an empty items list if no food is visible.
+Do not invent invisible ingredients.
+If the image is unclear, use a cautious generic label.
+Return an empty items list if no food is visible.
 """
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"),
-        contents=[prompt, image],
-        config=types.GenerateContentConfig(
-            response_mime_type="application/json",
-            temperature=0.2
-        )
+
+    primary = os.getenv(
+        "GEMINI_MODEL", "gemini-3.5-flash-lite"
+    ).strip()
+
+    fallback = os.getenv(
+        "GEMINI_FALLBACK_MODEL", "gemini-3.8-flash"
+    ).strip()
+
+    client = genai.Client(api_key=api_key)
+
+    models = [primary]
+    if fallback and fallback != primary:
+        models.append(fallback)
+
+    last_error = None
+
+    for model in models:
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model,
+                    contents=[prompt, image],
+                    config=types.GenerateContentConfig(
+                        response_mime_type="application/json",
+                        temperature=0.2
+                    )
+                )
+
+                data = json.loads(response.text or "")
+                items = data.get("items", [])
+                clean = []
+
+                for x in items:
+                    if not isinstance(x, dict):
+                        continue
+
+                    item = {
+                        "food": str(x.get("food", "Food item"))[:100],
+                        "portion_g": max(
+                            1, min(float(x.get("portion_g", 100)), 3000)
+                        )
+                    }
+
+                    for key in [
+                        "calories", "protein_g", "carbs_g",
+                        "fat_g", "fiber_g"
+                    ]:
+                        item[key] = round(
+                            max(0, min(float(x.get(key, 0)), 10000)), 1
+                        )
+
+                    clean.append(item)
+
+                if not clean:
+                    raise ValueError(
+                        "No food detected. Try a clearer image."
+                    )
+
+                return clean
+
+            except ValueError:
+                raise
+
+            except Exception as exc:
+                last_error = exc
+                message = str(exc).lower()
+
+                transient = any(code in message for code in [
+                    "503", "unavailable", "429",
+                    "resource_exhausted", "500",
+                    "502", "504", "timeout",
+                    "temporarily", "overloaded"
+                ])
+
+                if transient and attempt < 2:
+                    time.sleep(
+                        (2 ** attempt) + random.uniform(0, 0.5)
+                    )
+                    continue
+
+                if transient:
+                    break
+
+                raise RuntimeError(
+                    f"Gemini request failed: {exc}"
+                ) from exc
+
+    raise RuntimeError(
+        "Gemini photo analysis is temporarily busy. "
+        "Please try again later or use Manual Food Entry. "
+        f"Details: {str(last_error)[:150]}"
     )
-    raw = response.text or ""
-    data = json.loads(raw)
-    items = data.get("items", [])
-    clean = []
-    for x in items:
-        food = str(x.get("food", "Food item"))[:100]
-        portion = max(1, min(float(x.get("portion_g", 100)), 3000))
-        item = {"food": food, "portion_g": portion}
-        for key in ["calories", "protein_g", "carbs_g", "fat_g", "fiber_g"]:
-            item[key] = round(max(0, min(float(x.get(key, 0)), 10000)), 1)
-        clean.append(item)
-    if not clean:
-        raise ValueError("No food items were confidently detected. Try a clearer, well-lit image.")
-    return clean
+
 
 
 def _offline_meal_ideas(ingredients, preference="Balanced", allergies="", count=3, reason="AI service unavailable"):
