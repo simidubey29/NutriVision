@@ -327,50 +327,41 @@ elif page == "PDF Reports":
             except Exception as e: st.error(f"PDF generation failed: {e}")
 
 
+
 elif page == "Goals & Settings":
     st.subheader("🎯 Personal goals")
+
+    # Show confirmation after page refresh
+    if st.session_state.get("goals_saved", False):
+        st.success("✅ Your goals have been saved successfully!")
+        st.session_state["goals_saved"] = False
 
     with st.form("goals"):
         c1, c2 = st.columns(2)
 
         calorie = c1.number_input(
-            "Daily calorie target (kcal)",
-            min_value=500,
-            max_value=6000,
-            value=int(settings.get("calorie_goal") or 2000),
-            step=50
+            "Daily calorie target (kcal)", 500, 6000,
+            int(settings.get("calorie_goal") or 2000), step=50
         )
 
         protein = c2.number_input(
-            "Protein target (g)",
-            min_value=10,
-            max_value=300,
-            value=int(settings.get("protein_goal") or 50),
-            step=5
+            "Protein target (g)", 10, 300,
+            int(settings.get("protein_goal") or 50), step=5
         )
 
         carbs = c1.number_input(
-            "Carbohydrate target (g)",
-            min_value=10,
-            max_value=800,
-            value=int(settings.get("carbs_goal") or 250),
-            step=10
+            "Carbohydrate target (g)", 10, 800,
+            int(settings.get("carbs_goal") or 250), step=10
         )
 
         fat = c2.number_input(
-            "Fat target (g)",
-            min_value=10,
-            max_value=250,
-            value=int(settings.get("fat_goal") or 65),
-            step=5
+            "Fat target (g)", 10, 250,
+            int(settings.get("fat_goal") or 65), step=5
         )
 
         water = c1.number_input(
-            "Water target (ml)",
-            min_value=250,
-            max_value=7000,
-            value=int(settings.get("water_goal") or 2000),
-            step=250
+            "Water target (ml)", 250, 7000,
+            int(settings.get("water_goal") or 2000), step=250
         )
 
         submitted = st.form_submit_button(
@@ -379,24 +370,21 @@ elif page == "Goals & Settings":
             use_container_width=True
         )
 
-        if submitted:
-            try:
-                save_settings(
-                    user_id,
-                    {
-                        "calorie_goal": calorie,
-                        "protein_goal": protein,
-                        "carbs_goal": carbs,
-                        "fat_goal": fat,
-                        "water_goal": water
-                    }
-                )
+    if submitted:
+        try:
+            save_settings(user_id, {
+                "calorie_goal": calorie,
+                "protein_goal": protein,
+                "carbs_goal": carbs,
+                "fat_goal": fat,
+                "water_goal": water
+            })
 
-                st.success("✅ Your goals have been saved successfully!")
-                st.rerun()
+            st.session_state["goals_saved"] = True
+            st.rerun()
 
-            except Exception as e:
-                st.error(f"Unable to save goals: {e}")
+        except Exception as e:
+            st.error(f"Unable to save goals: {e}")
 
 else:
     st.subheader("About NutriVision AI")
@@ -409,11 +397,10 @@ else:
 
     **Privacy:** Each account's meals, hydration logs, weight entries
     and goals are filtered by its unique user ID. Passwords are stored
-    as salted PBKDF2 hashes. Use HTTPS in production and keep secrets
-    in environment variables.
+    as salted PBKDF2 hashes.
 
-    **Accuracy and safety:** Food recognition, portion sizes and nutrient
-    values are approximate. Review estimates. This app is not medical
-    advice or a diagnostic tool.
+    **Accuracy and safety:** Food recognition and nutrient values
+    are approximate. Review estimates. This app is not medical advice.
     """)
+
 
