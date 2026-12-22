@@ -329,8 +329,8 @@ elif page == "PDF Reports":
 elif page == "Goals & Settings":
     st.subheader("🎯 Personal goals")
     with st.form("goals"):
-        c1,c2=st.columns(2); calorie=c1.number_input("Daily calorie target (kcal)",500,6000,float(settings["calorie_goal"]),step=50); protein=c2.number_input("Protein target (g)",10,300,float(settings["protein_goal"]),step=5); carbs=c1.number_input("Carbohydrate target (g)",10,800,float(settings["carbs_goal"]),step=10); fat=c2.number_input("Fat target (g)",10,250,float(settings["fat_goal"]),step=5); water=c1.number_input("Water target (ml)",250,7000,float(settings["water_goal"]),step=250)
-        if st.form_submit_button("Save goals",type="primary"): save_settings(user_id,{"calorie_goal":calorie,"protein_goal":protein,"carbs_goal":carbs,"fat_goal":fat,"water_goal":water}); st.success("Goals saved."); st.rerun()
+       c1, c2 = st.columns(2) calorie = c1.number_input("Daily calorie target (kcal)", 500, 6000, int(settings.get("calorie_goal", 2000)), step=50) protein = c2.number_input("Protein target (g)", 10, 300, int(settings.get("protein_goal", 50)), step=5) carbs = c1.number_input("Carbohydrate target (g)", 10, 800, int(settings.get("carbs_goal", 250)), step=10) fat = c2.number_input("Fat target (g)", 10, 250, int(settings.get("fat_goal", 65)), step=5) water = c1.number_input("Water target (ml)", 250, 7000, int(settings.get("water_goal", 2000)), step=250)
+       if st.form_submit_button("Save goals",type="primary"): save_settings(user_id,{"calorie_goal":calorie,"protein_goal":protein,"carbs_goal":carbs,"fat_goal":fat,"water_goal":water}); st.success("Goals saved."); st.rerun()
 
 else:
     st.subheader("About NutriVision AI")
