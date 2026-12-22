@@ -88,7 +88,10 @@ if not user:
     st.session_state.clear(); st.rerun()
 username = user["username"]
 settings = get_settings(user_id)
-api_key = os.getenv("GEMINI_API_KEY", "").strip()
+try:
+    api_key = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    api_key = os.getenv("GEMINI_API_KEY", "").strip()
 
 with st.sidebar:
     st.markdown("## 🥗 NutriVision AI")
