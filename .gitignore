@@ -1,0 +1,43 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.pyo
+# Virtual environments and Python distributions
+.venv/
+venv/
+env/
+.conda/
+conda/
+Anaconda/
+site-packages/
+# Editors and extensions
+.antigravity/
+.vscode/
+.idea/
+# Secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+# Cache and temporary files
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+temp/
+tmp/
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+# Build files
+build/
+dist/
+*.egg-info/
+# User uploads
+uploads/
+user_uploads/
