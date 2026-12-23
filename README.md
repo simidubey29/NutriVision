@@ -1,36 +1,48 @@
-# 🥗 NutriVision AI – Smart Nutrition Tracking & Analytics
+# 🥗 NutriVision AI – Smart Nutrition Tracker
 
-NutriVision AI is an AI-powered nutrition tracking application that helps users analyse food images, estimate nutritional values, track daily meals, monitor water intake, and manage personal health goals through an interactive dashboard.
+NutriVision AI is an AI-powered nutrition tracking application that uses Google Gemini to analyse food images, estimate calories and nutritional values, and help users maintain healthy daily eating habits.
 
 ## 🚀 Live Demo
 
 **Live Application:** https://nutrivision18ai.streamlit.app/
 
-## ✨ Features
+## 🚀 Features
 
-- 📸 **AI Food Recognition:** Analyse food images using Gemini multimodal AI.
-- 🔥 **Calorie Tracking:** Estimate calories from uploaded food photographs.
-- 🥑 **Nutrition Analysis:** Track protein, carbohydrates, fats and fibre.
-- 🎯 **Personal Goals:** Set and save daily calorie, protein, carbohydrate, fat and water targets.
-- 💧 **Water Tracker:** Record and monitor daily water consumption.
-- 📊 **Analytics Dashboard:** Visualise nutrition trends and daily progress.
-- 🍽️ **Meal Diary:** Maintain a record of daily food consumption.
-- 👤 **User Accounts:** Individual user profiles and personal data.
-- 🔄 **AI Error Handling:** Retry and fallback support for temporary Gemini API failures.
-- 📱 **Interactive Interface:** User-friendly Streamlit application.
+- 📸 **AI Food Recognition:** Analyse food images using Gemini AI.
+- 🔥 **Calorie Estimation:** Estimate calories and portion sizes.
+- 🥑 **Nutrition Tracking:** Monitor protein, carbohydrates, fats and fibre.
+- 🍽️ **Meal Diary:** Record and manage daily food intake.
+- 💧 **Water Tracker:** Monitor daily water consumption.
+- 🎯 **Personal Goals:** Set and save daily calorie, protein, carbs, fat and water targets.
+- 📊 **Analytics Dashboard:** Visualise nutrition trends and progress.
+- 🤖 **AI Meal Insights:** Get AI-powered nutrition suggestions.
+- 👤 **User Authentication:** Maintain individual user records.
+- 📱 **Mobile-Friendly:** Responsive interface for smartphones, tablets and desktops.
+- 🏠 **Add to Home Screen:** Create a mobile home-screen shortcut for quick daily access.
+
+## 📱 Daily Mobile Usage
+
+Use NutriVision AI as your daily nutrition companion!
+
+1. Open the deployed application on your smartphone.
+2. Select **Add to Home Screen** from your browser menu.
+3. Open it directly using the home-screen shortcut.
+4. Track meals, calories, water intake and daily nutrition goals.
+
+*Internet access is required for online application features. The home-screen shortcut is not a native mobile app.*
 
 ## 🛠️ Tech Stack
 
 | Technology | Purpose |
 |---|---|
 | Python | Backend development |
-| Streamlit | Web application interface |
-| Google Gemini API | AI-powered food image analysis |
+| Streamlit | Web application |
+| Google Gemini API | AI food image analysis |
 | Pandas | Data processing |
-| Plotly | Interactive visualisations |
-| SQLite / PostgreSQL | Database management |
+| Plotly | Interactive charts |
+| SQLite / PostgreSQL | Database |
 | SQLAlchemy | Database operations |
-| ReportLab | PDF report generation |
+| ReportLab | PDF reports |
 
 ## 📂 Project Structure
 
@@ -43,29 +55,27 @@ NutriVision/
 ├── test_gemini.py
 ├── requirements.txt
 ├── README.md
-│
+├── .gitignore
 └── .streamlit/
     └── secrets.toml
 ```
 
-## ⚙️ Installation & Setup
+## ⚙️ Installation
 
 **1. Clone the repository**
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd nutrivision
+git clone https://github.com/simidubey29/NutriVisionAI.git
+cd NutriVisionAI
 ```
 
-**2. Create a virtual environment**
+**2. Create virtual environment**
 
 ```bash
 python -m venv .venv
 ```
 
-**3. Activate the environment**
-
-Windows:
+**3. Activate environment (Windows)**
 
 ```bash
 .venv\Scripts\activate
@@ -77,7 +87,7 @@ Windows:
 pip install -r requirements.txt
 ```
 
-**5. Configure Gemini API key**
+**5. Configure Gemini API**
 
 Create `.streamlit/secrets.toml`:
 
@@ -85,7 +95,7 @@ Create `.streamlit/secrets.toml`:
 GEMINI_API_KEY = "YOUR_GEMINI_API_KEY"
 ```
 
-Keep this file private. Never upload your API key to GitHub.
+Never upload API keys or secrets to GitHub.
 
 **6. Run the application**
 
@@ -95,28 +105,19 @@ python -m streamlit run app.py
 
 ## 🌐 Deployment
 
-The application is deployed using **Streamlit Community Cloud**.
+Deployed using Streamlit Community Cloud.
 
-1. Push the project to GitHub.
-2. Connect the repository to Streamlit Community Cloud.
-3. Select `app.py` as the main application file.
-4. Configure your Gemini API key in Streamlit Secrets.
-5. Deploy the application.
+- Connect your GitHub repository.
+- Select `app.py` as the main file.
+- Configure API credentials in Streamlit Secrets.
+- Deploy and access your application through its public URL.
 
-GitHub updates can trigger automatic redeployment.
+## 🔐 Privacy & Disclaimer
 
-## 🔐 Privacy & Security
-
-- Individual user data is separated by user ID.
-- Passwords are stored using salted PBKDF2 hashes.
-- API credentials are managed through secrets.
-- Database operations maintain user-specific records.
-
-## ⚠️ Disclaimer
-
-Nutrition values generated through AI image recognition are estimates and may not represent exact ingredients, portion sizes or calories. Users should verify nutritional information independently.
-
-NutriVision AI is an educational and personal nutrition-tracking application, not a medical diagnostic tool or substitute for professional dietary advice.
+- User-specific records are maintained separately.
+- Passwords use salted PBKDF2 hashing.
+- AI-generated nutritional values are estimates, not exact measurements.
+- This application is for educational and personal nutrition tracking, not medical diagnosis or treatment.
 
 ## 👩‍💻 Developer
 
@@ -124,8 +125,10 @@ NutriVision AI is an educational and personal nutrition-tracking application, no
 
 B.Sc. Data Science Student | AI & Machine Learning Enthusiast
 
-GitHub: https://github.com/simidubey29
+GitHub: [simidubey29](https://github.com/simidubey29)
+
+**Repository:** [NutriVision AI](https://github.com/simidubey29/NutriVisionAI)
 
 ---
 
-⭐ If you find NutriVision AI useful, consider starring the repository!
+⭐ If you find NutriVision AI useful, don't forget to star the repository!
